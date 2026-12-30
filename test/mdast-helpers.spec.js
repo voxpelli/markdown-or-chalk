@@ -4,7 +4,7 @@ import { describe, it } from 'node:test';
 import { mdastLinkify, mdastListHelper } from '../index.js';
 import { ensurePhrasingContentList } from '../lib/utils/mdast-helpers.js';
 
-/** @import { Emphasis, Paragraph, Text } from 'mdast' */
+/** @import { Emphasis, Text } from 'mdast' */
 
 describe('mdast helpers', () => {
   describe('mdastLinkify', () => {
@@ -99,8 +99,10 @@ describe('mdast helpers', () => {
 
       for (const child of result.children) {
         assert.equal(child.type, 'listItem');
-        assert.ok(child.children !== undefined);
-        assert.equal(/** @type {Paragraph} */ (child.children[0]).type, 'paragraph');
+        const [paragraph] = child.children;
+
+        assert.ok(paragraph);
+        assert.equal(paragraph.type, 'paragraph');
       }
     });
 

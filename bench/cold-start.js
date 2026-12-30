@@ -23,6 +23,7 @@ import { fileURLToPath } from 'node:url';
 
 /** @import { StyledOutputTypes } from '../index.js' */
 
+/** @type {readonly StyledOutputTypes[]} */
 const STYLES = ['markdown', 'text', 'html', 'ansi', 'ansi-rich'];
 const DEPENDENCIES = ['emphasize', 'boxen', 'terminal-link', 'string-width'];
 const RUNS = 5;
@@ -55,9 +56,13 @@ function measure (childMode, childTarget) {
 const ms = value => value.toFixed(1).padStart(9);
 
 if (mode === 'style') {
+  const selectedStyle = STYLES.find(style => style === target);
+
+  if (!selectedStyle) throw new TypeError(`Unknown benchmark style: ${target}`);
+
   const started = performance.now();
   const { getOutputStyler } = await import('../index.js');
-  const styler = getOutputStyler(/** @type {StyledOutputTypes} */ (target));
+  const styler = getOutputStyler(selectedStyle);
 
   // Touch fromMdast so lazily-built serializer options are included
   styler.fromMdast({ type: 'paragraph', children: [{ type: 'text', value: 'x' }] });
@@ -66,13 +71,15 @@ if (mode === 'style') {
 } else if (mode === 'dependency') {
   // Load a baseline style first, so what we time is the *marginal* cost of the
   // dependency on top of a graph that already exists, not its isolated cost
-  const [baseline, dependency] = target.split('|');
+  const [baseline, dependency] = target?.split('|') ?? [];
+
+  if (!baseline || !dependency) throw new TypeError('Expected a baseline and dependency separated by a pipe');
 
   await import(`../lib/styles/${baseline}.js`);
 
   const started = performance.now();
 
-  await import(/** @type {string} */ (dependency));
+  await import(dependency);
 
   process.stdout.write(String(performance.now() - started));
 } else {

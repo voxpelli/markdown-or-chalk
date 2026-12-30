@@ -1,14 +1,6 @@
 {
   "$schema": "https://unpkg.com/knip@5/schema.json",
-  "entry": [
-    "index.js",
-    "index.d.ts"
-  ],
   "ignoreDependencies": [
-    "@voxpelli/ast-grep-rules",
-    "@voxpelli/remark-preset"
-  ],
-  "ignoreUnresolved": [
-    "remark-@voxpelli/remark-preset"
+    "@voxpelli/ast-grep-rules"
   ]
 }

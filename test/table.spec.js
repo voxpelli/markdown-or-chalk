@@ -3,12 +3,14 @@ import {
   after, before, describe, it,
 } from 'node:test';
 
+import { assertType } from '@voxpelli/typed-utils';
+
 import { getOutputStyler, mdastTableHelper } from '../index.js';
 import { stringWidth } from '../lib/utils/string-width.js';
 import { forceColor } from './force-color.js';
 
 /** @import { AnyStyledOutput } from '../index.js' */
-/** @import { Emphasis, TableCell, TableRow } from 'mdast' */
+/** @import { Emphasis } from 'mdast' */
 /** @import { PhrasingContentOrString } from '../index.js' */
 
 describe('table', () => {
@@ -46,8 +48,10 @@ describe('table', () => {
     it('should normalize strings to text nodes in cells', () => {
       const result = mdastTableHelper([['hello']]);
 
-      const row = /** @type {TableRow} */ (result.children[0]);
-      const cell = /** @type {TableCell} */ (row.children[0]);
+      const [row] = result.children;
+
+      assert.ok(row);
+      const [cell] = row.children;
 
       assert.deepEqual(cell, {
         type: 'tableCell',
@@ -63,8 +67,10 @@ describe('table', () => {
       };
 
       const result = mdastTableHelper([[emphasisNode]]);
-      const row = /** @type {TableRow} */ (result.children[0]);
-      const cell = /** @type {TableCell} */ (row.children[0]);
+      const [row] = result.children;
+
+      assert.ok(row);
+      const [cell] = row.children;
 
       assert.deepEqual(cell, {
         type: 'tableCell',
@@ -260,7 +266,9 @@ describe('table', () => {
       const [header, , body] = result.trim().split('\n');
 
       // Both rows occupy the same rendered width once measured properly
-      assert.equal(stringWidth(/** @type {string} */ (header)), stringWidth(/** @type {string} */ (body)));
+      assertType(header, 'string');
+      assertType(body, 'string');
+      assert.equal(stringWidth(header), stringWidth(body));
     });
 
     it('should not pass align to mdast in the ansi style', () => {

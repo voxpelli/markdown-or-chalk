@@ -7,16 +7,21 @@ import { getMdastOutputter, getOutputStyler } from '../index.js';
 import { forceColor } from './force-color.js';
 
 /** @import { Heading, Nodes } from 'mdast' */
-/** @import { AnsiTextElement } from '../index.js' */
 
-const HEADING = /** @type {Heading} */ ({
+/** @type {Heading} */
+const HEADING = {
   type: 'heading',
   depth: 1,
   children: [{ type: 'text', value: 'Hi' }],
-});
+};
 
-const readSuccessValue = () =>
-  /** @type {AnsiTextElement} */ (getOutputStyler('ansi').logSymbolsMdast.success).value;
+function readSuccessNode () {
+  const { success } = getOutputStyler('ansi').logSymbolsMdast;
+
+  assert.ok(typeof success === 'object' && success.type === 'ansiTextElement');
+
+  return success;
+}
 
 describe('style contract', () => {
   /** @type {() => void} */
@@ -80,6 +85,7 @@ describe('style contract', () => {
     // Compose once, render either way — a construct must never render in one
     // style and throw in another. `ansiTextElement` is deliberately excluded:
     // it is an ANSI-only node by design.
+    /** @satisfies {Record<string, Nodes>} */
     const SHARED_CONSTRUCTS = {
       strikethrough: { type: 'paragraph', children: [{ type: 'delete', children: [{ type: 'text', value: 'gone' }] }] },
       taskList: { type: 'list', ordered: false, children: [{ type: 'listItem', checked: true, children: [{ type: 'paragraph', children: [{ type: 'text', value: 'done' }] }] }] },
@@ -104,7 +110,7 @@ describe('style contract', () => {
         // it swaps in boxen and emphasize on top of the shared handlers
         for (const style of /** @type {const} */ (['markdown', 'ansi', 'ansi-rich', 'html', 'text'])) {
           assert.doesNotThrow(
-            () => getMdastOutputter(style)(/** @type {Nodes} */ (node)),
+            () => getMdastOutputter(style)(node),
             `${name} should render in the ${style} style`
           );
         }
@@ -118,15 +124,15 @@ describe('style contract', () => {
       it(`should not leak reference-link syntax into ${style}`, () => {
         const render = getMdastOutputter(style);
 
-        assert.doesNotMatch(render(/** @type {Nodes} */ (SHARED_CONSTRUCTS.linkReference)), /\[L\]\[d\]/);
-        assert.doesNotMatch(render(/** @type {Nodes} */ (SHARED_CONSTRUCTS.imageReference)), /!\[A\]/);
-        assert.doesNotMatch(render(/** @type {Nodes} */ (SHARED_CONSTRUCTS.definition)), /\[d\]:/);
+        assert.doesNotMatch(render(SHARED_CONSTRUCTS.linkReference), /\[L\]\[d\]/);
+        assert.doesNotMatch(render(SHARED_CONSTRUCTS.imageReference), /!\[A\]/);
+        assert.doesNotMatch(render(SHARED_CONSTRUCTS.definition), /\[d\]:/);
       });
     }
 
     it('should not leak a markdown bullet into html', () => {
       assert.doesNotMatch(
-        getMdastOutputter('html')(/** @type {Nodes} */ (SHARED_CONSTRUCTS.listItem)),
+        getMdastOutputter('html')(SHARED_CONSTRUCTS.listItem),
         /^\*/
       );
     });
@@ -173,12 +179,13 @@ describe('style contract', () => {
     });
 
     it('should not let one consumer mutate them for everyone', () => {
-      const before = readSuccessValue();
+      const success = readSuccessNode();
+      const before = success.value;
 
       assert.throws(() => {
-        /** @type {AnsiTextElement} */ (getOutputStyler('ansi').logSymbolsMdast.success).value = 'HACKED';
+        success.value = 'HACKED';
       }, TypeError);
-      assert.equal(readSuccessValue(), before);
+      assert.equal(readSuccessNode().value, before);
     });
 
     it('should keep node identity stable so consumers can memoise', () => {
@@ -190,28 +197,28 @@ describe('style contract', () => {
 
   describe('task lists', () => {
     it('should keep the checkbox state in markdown', () => {
-      const result = getOutputStyler('markdown').fromMdast(/** @type {Nodes} */ ({
+      const result = getOutputStyler('markdown').fromMdast({
         type: 'list',
         ordered: false,
         children: [
           { type: 'listItem', checked: true, children: [{ type: 'paragraph', children: [{ type: 'text', value: 'done' }] }] },
           { type: 'listItem', checked: false, children: [{ type: 'paragraph', children: [{ type: 'text', value: 'todo' }] }] },
         ],
-      }));
+      });
 
       assert.match(result, /\[x\] done/);
       assert.match(result, /\[ \] todo/);
     });
 
     it('should keep the checkbox state in ansi', () => {
-      const result = getOutputStyler('ansi').fromMdast(/** @type {Nodes} */ ({
+      const result = getOutputStyler('ansi').fromMdast({
         type: 'list',
         ordered: false,
         children: [
           { type: 'listItem', checked: true, children: [{ type: 'paragraph', children: [{ type: 'text', value: 'done' }] }] },
           { type: 'listItem', checked: false, children: [{ type: 'paragraph', children: [{ type: 'text', value: 'todo' }] }] },
         ],
-      }));
+      });
 
       assert.match(result, /\[x\] done/);
       assert.match(result, /\[ \] todo/);
