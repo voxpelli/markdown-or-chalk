@@ -4,12 +4,12 @@ Write formatted output once, render as markdown, terminal, HTML, or plain text.
 
 ## Unique Position
 
-The only write-time multi-format abstraction built on [mdast](https://github.com/syntax-tree/mdast). Unlike read-time tools that parse existing markdown (marked-terminal, markdown-to-ansi), this library lets you compose structured output programmatically and choose the format at render time.
+A write-time multi-format abstraction built on [mdast](https://github.com/syntax-tree/mdast). Unlike read-time tools that parse existing markdown (marked-terminal, markdown-to-ansi), this library lets you compose structured output programmatically and choose the format at render time.
 
 ## In Scope
 
 * Text formatting primitives (headers, bold, italic, code, links, lists, tables)
-* Multiple output modes: markdown, chalk/ANSI terminal, HTML, plain text
+* Multiple output modes: Markdown, ANSI terminal, rich ANSI terminal, HTML, and plain text
 * Integration with the mdast/unified ecosystem via `fromMdast()`
 * GFM features: tables, strikethrough, task lists, alerts
 * Log symbols with mode-appropriate rendering
@@ -26,15 +26,15 @@ The only write-time multi-format abstraction built on [mdast](https://github.com
 
 ## Principles
 
-1. **Zero new runtime deps for new modes** — custom handlers, not AST pipelines
+1. **Keep renderer dependencies scoped** — share mdast handlers and load optional rich terminal dependencies only when requested
 2. **Semantic output** — `<strong>` not `<span class="bold">`, `~~text~~` not custom syntax
 3. **Backward-compatible evolution** — breaking changes come with a documented migration path, new modes are additive
 4. **mdast-native** — build on the standard, don't reinvent AST formats
-5. **Callers own their content** — no input sanitization (except URL control chars); document safety expectations
+5. **Document each renderer’s input contract** — escape generated HTML, filter rendered links where supported, and strip recognized ANSI escapes from mdast literals in terminal and text modes. Callers choose how to handle raw HTML and preformatted fragments.
 
 ## Non-Goals
 
-* Replacing chalk — it's an output backend, not a competitor
+* General-purpose terminal styling APIs
 * Becoming a unified processor — stay a lightweight formatter
 * Supporting every mdast extension — focus on core + GFM
 * Presentation styling (colors, fonts) in HTML mode — emit semantic HTML, consumers style it

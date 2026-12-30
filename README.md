@@ -127,54 +127,21 @@ console.log(fromMdast(list));
 // * plain text item
 ```
 
-## Migration: 0.2.x → 0.4.x
+## Migrating from 0.3.2 to 0.4.0
 
-### What changed
+* Pass an explicit style to `getOutputStyler()` or `getMdastOutputter()`. Replace `true` with `'markdown'` and replace `false` or `'chalk'` with `'ansi'`. Removed selectors throw a `TypeError`.
+* Import Chalk separately if you used the `.chalk` getter. Update any mode checks that expect `.type === 'chalk'`.
+* For boxed, syntax-highlighted code blocks, install `boxen@^8.0.1` and `emphasize@^7.0.0` and select `'ansi-rich'`. The other styles work without either peer.
+* Upgrade to Node.js `^22.19.0 || >=24.5.0`. These versions preserve outer terminal styles when formatting is nested.
+* Recheck snapshots for links, lists, tables, and code blocks if your application depends on exact output.
 
-* Constructor-based usage was replaced with a selector function:
-  * `getOutputStyler('markdown' | 'ansi' | 'html' | 'text' | 'ansi-rich')`
-* `getMdastOutputter(style)` was added as a convenience for mdast-only flows.
-  * Existing `getOutputStyler(style).fromMdast(node)` usage still works.
-* Style is now selected using explicit string modes.
-* `type` is the mode discriminator.
-* The `'chalk'` style and its `chalk` getter were removed in 0.4.0 — use `'ansi'`, and import `chalk` directly if you need the instance.
+On 0.2.x, replace `new MarkdownOrChalk(true)` with `getOutputStyler('markdown')` and `new MarkdownOrChalk(false)` with `getOutputStyler('ansi')`.
 
-### Before / after
+## Rendering content you receive
 
-```javascript
-// Before (0.2.x)
-import MarkdownOrChalk from 'markdown-or-chalk';
-
-const formatMd = new MarkdownOrChalk(true);
-const formatCli = new MarkdownOrChalk(false);
-```
-
-```javascript
-// After (0.3.x)
-import { getOutputStyler } from 'markdown-or-chalk';
-
-const formatMd = getOutputStyler('markdown');
-const formatCli = getOutputStyler('ansi');
-```
-
-```javascript
-// After (0.3.x), mdast-only outputter
-import { getMdastOutputter } from 'markdown-or-chalk';
-
-const fromMdast = getMdastOutputter('markdown');
-const output = fromMdast(node);
-```
-
-### Migration checklist
-
-* Replace constructor usage with `getOutputStyler()` / `getMdastOutputter()`.
-* Replace boolean mode selection with explicit style strings — unknown styles (including booleans) throw a `TypeError`.
-* If branching by mode, check `.type`.
-* Replace `.chalk` usage with a direct `chalk` import — the `'chalk'` style is gone.
-* Re-check output-sensitive behavior:
-  * `hyperlink()` in markdown mode
-  * `list()` formatting
-  * `table()` formatting
+* `html` escapes mdast text and generated attributes and filters link and image URLs. Raw mdast `html` nodes pass through unchanged. Sanitize untrusted trees before rendering, and pass trusted or escaped fragments to string methods such as `bold()` and `header()`.
+* `markdown` serializes mdast as Markdown, including raw HTML. Apply your Markdown viewer’s safety policy before displaying it. The standalone `hyperlink()` helper filters URLs.
+* `ansi`, `ansi-rich`, and `text` strip recognized ANSI escapes from mdast text and filter link URLs. ANSI renderers can emit styling and honor intentionally preformatted `ansiTextElement` nodes. Use `text` for logs and pipes when you want plain output.
 
 ## Used by
 
