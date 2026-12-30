@@ -1,6 +1,6 @@
 {
   "name": "markdown-or-chalk",
-  "version": "0.3.2",
+  "version": "0.4.0",
   "description": "Print through a single interface as Markdown, ANSI terminal, HTML or plain text",
   "homepage": "https://github.com/voxpelli/markdown-or-chalk",
   "repository": {
