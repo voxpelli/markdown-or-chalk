@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.4.0](https://github.com/voxpelli/markdown-or-chalk/compare/v0.3.2...v0.4.0) (2026-12-30)
+
+
+### ⚠ BREAKING CHANGES
+
+* Use explicit style names in getOutputStyler() and getMdastOutputter(). Replace true with 'markdown' and false or 'chalk' with 'ansi'. The 'chalk' style and .chalk getter have been removed. For boxed, syntax-highlighted code blocks, select 'ansi-rich' and install the optional peers boxen@^9 and emphasize@^7. Node.js now requires ^24.15.0 or >=26.0.0.
+
+### 🌟 Features
+
+* add HTML, plain text, and rich ANSI output ([#47](https://github.com/voxpelli/markdown-or-chalk/issues/47)) ([de44523](https://github.com/voxpelli/markdown-or-chalk/commit/de445230f5fac0b9536bfe143a5901a1e2616156))
+
 ## [0.3.2](https://github.com/voxpelli/markdown-or-chalk/compare/v0.3.1...v0.3.2) (2026-07-27)
 
 ### 🩹 Fixes
