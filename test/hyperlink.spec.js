@@ -3,6 +3,8 @@ import {
   after, before, describe, it,
 } from 'node:test';
 
+import { fromMarkdown } from 'mdast-util-from-markdown';
+
 import { getOutputStyler } from '../index.js';
 import { forceColor } from './force-color.js';
 
@@ -157,6 +159,38 @@ describe('hyperlink', () => {
         moc.hyperlink('label', String.raw`https://example.com/a\)b<c>`),
         String.raw`[label](https://example.com/a\\\)b\<c\>)`
       );
+    });
+
+    it('should preserve inline image markup while escaping surrounding literal brackets', () => {
+      assert.equal(
+        moc.hyperlink('[![logo [icon]](logo.png "Logo")]', '/home'),
+        String.raw`[\[![logo [icon]](logo.png "Logo")\]](/home)`
+      );
+    });
+
+    it('should preserve a trailing backslash without escaping the label delimiter', () => {
+      const url = 'https://example.com/';
+      const one = 'x\\';
+      const two = 'x\\\\';
+
+      assert.equal(moc.hyperlink(one, url), moc.hyperlink(two, url));
+      assert.equal(moc.hyperlink(one, url), moc.fromMdast({
+        type: 'link',
+        url,
+        children: [{ type: 'text', value: one }],
+      }).trim());
+    });
+
+    it('should preserve literal entity-like text in both kinds of link destination', () => {
+      for (const url of ['https://example.com/?q=&copy;', 'https://example.com/a b?q=&copy;']) {
+        const [paragraph] = fromMarkdown(moc.hyperlink('text', url)).children;
+
+        assert.ok(paragraph?.type === 'paragraph');
+        const [link] = paragraph.children;
+
+        assert.ok(link?.type === 'link');
+        assert.equal(link.url, url);
+      }
     });
 
     it('should compose the same way in every style', () => {

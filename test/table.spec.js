@@ -281,6 +281,20 @@ describe('table', () => {
       assert.equal(stringWidth(link), 4);
     });
 
+    it('should keep a long OSC 8 destination intact without widening the table', () => {
+      const url = `https://example.com/${'a'.repeat(4100)}|tail`;
+      const link = `\u001B]8;;${url}\u0007text\u001B]8;;\u0007`;
+      const format = {
+        ...getOutputStyler('ansi'),
+        hyperlink: () => link,
+      };
+      const result = format.table([[[{ type: 'link', url, children: [{ type: 'text', value: 'text' }] }]]]);
+
+      assert.ok(result.includes(link));
+      assert.equal(stringWidth(link), 4);
+      assert.equal(result.replace(link, 'text'), format.table([['text']]));
+    });
+
     it('should align columns containing wide characters', () => {
       const result = moc.table([[['中文'], ['b']], [['ab'], ['c']]]);
       const [header, , body] = result.trim().split('\n');

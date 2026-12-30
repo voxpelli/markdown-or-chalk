@@ -263,6 +263,14 @@ describe('html style', () => {
     assert.deepEqual([...result.matchAll(/ id="([^"]+)"/g)].map(match => match[1]), ['fn-note']);
   });
 
+  it('should encode a footnote fragment independently of its element ID', () => {
+    const render = getMdastOutputter('html');
+    const identifier = 'a%20b';
+
+    assert.match(render({ type: 'footnoteReference', identifier }), /href="#fn-a%2520b"/);
+    assert.match(render({ type: 'footnoteDefinition', identifier, children: [] }), /id="fn-a%20b"/);
+  });
+
   it('should render tight list items unwrapped and task items with a checkbox', () => {
     const result = getMdastOutputter('html')({
       type: 'list',

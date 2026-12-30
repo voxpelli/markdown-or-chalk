@@ -138,6 +138,14 @@ describe('ansi grammar', () => {
     assert.deepEqual(visibleRuns(`${ESC}]visible${complete}after`), [']visible', 'after']);
   });
 
+  it('should remove remaining C1 control bytes from literal output', () => {
+    for (const style of /** @type {const} */ (['ansi', 'ansi-rich', 'text'])) {
+      const result = getMdastOutputter(style)({ type: 'text', value: 'a\u0090b\u009Cc\u008Dd' });
+
+      assert.equal(result.trim(), 'abcd');
+    }
+  });
+
   it('should not admit a pipe as a CSI final byte', () => {
     // ECMA-48 allows 0x7C there and no terminal emits it, so admitting it only
     // ever hid the one character that most needs escaping
