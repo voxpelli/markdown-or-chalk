@@ -136,6 +136,29 @@ describe('hyperlink', () => {
       assert.equal(moc.hyperlink('a*b_c', 'https://example.com/'), '[a*b_c](https://example.com/)');
     });
 
+    it('should preserve brackets inside code spans while escaping brackets outside', () => {
+      const code = moc.code('a`[b]');
+
+      assert.equal(
+        moc.hyperlink(`[${code}]`, 'https://example.com/'),
+        '[\\[' + code + '\\]](https://example.com/)'
+      );
+    });
+
+    it('should keep a code span containing a reference-definition marker in the label', () => {
+      assert.equal(
+        moc.hyperlink(moc.code('a]:'), 'https://example.com/'),
+        '[`a]:`](https://example.com/ "")'
+      );
+    });
+
+    it('should keep backslashes, parentheses, and angle brackets inside the destination', () => {
+      assert.equal(
+        moc.hyperlink('label', String.raw`https://example.com/a\)b<c>`),
+        String.raw`[label](https://example.com/a\\\)b\<c\>)`
+      );
+    });
+
     it('should compose the same way in every style', () => {
       for (const style of /** @type {const} */ (['markdown', 'ansi', 'text', 'html'])) {
         const styler = getOutputStyler(style);

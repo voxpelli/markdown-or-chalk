@@ -255,6 +255,46 @@ describe('html style', () => {
     assert.match(result, /<li>plain<\/li>/);
   });
 
+  it('should wrap every item paragraph when one item makes the list loose', () => {
+    const result = getMdastOutputter('html')({
+      type: 'list',
+      spread: false,
+      children: [
+        {
+          type: 'listItem',
+          spread: true,
+          children: [
+            { type: 'paragraph', children: [{ type: 'text', value: 'first' }] },
+            { type: 'paragraph', children: [{ type: 'text', value: 'second' }] },
+          ],
+        },
+        { type: 'listItem', children: [{ type: 'paragraph', children: [{ type: 'text', value: 'sibling' }] }] },
+      ],
+    });
+
+    assert.equal(result, '<ul>\n<li><p>first</p>\n\n<p>second</p></li>\n<li><p>sibling</p></li>\n</ul>\n');
+  });
+
+  it('should leave a tight paragraph unwrapped beside nested blocks', () => {
+    const result = getMdastOutputter('html')({
+      type: 'list',
+      spread: false,
+      children: [{
+        type: 'listItem',
+        children: [
+          { type: 'paragraph', children: [{ type: 'text', value: 'parent' }] },
+          {
+            type: 'list',
+            children: [{ type: 'listItem', children: [{ type: 'paragraph', children: [{ type: 'text', value: 'nested' }] }] }],
+          },
+          { type: 'code', value: 'example' },
+        ],
+      }],
+    });
+
+    assert.equal(result, '<ul>\n<li>parent\n<ul>\n<li>nested</li>\n</ul>\n<pre><code>example</code></pre></li>\n</ul>\n');
+  });
+
   it('should render an ordered list with its start', () => {
     const result = getMdastOutputter('html')({
       type: 'list',

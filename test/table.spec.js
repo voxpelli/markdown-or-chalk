@@ -188,6 +188,26 @@ describe('table', () => {
       assert.equal(new Set(separators).size, 1);
     });
 
+    it('should escape a complete link only once in a table cell', () => {
+      for (const style of /** @type {const} */ (['ansi', 'ansi-rich', 'text'])) {
+        const styler = getOutputStyler(style);
+        const format = {
+          ...styler,
+          hyperlink: (/** @type {string} */ label, /** @type {string} */ url) => `${label} (${url})`,
+        };
+        const output = format.table([[[{
+          type: 'link',
+          url: 'https://example.com/a|b',
+          children: [
+            { type: 'text', value: 'a|b ' },
+            { type: 'inlineCode', value: 'c|d' },
+          ],
+        }]]]);
+
+        assert.ok(output.includes(String.raw`a\|b c\|d (https://example.com/a\|b)`), `${style}: ${output}`);
+      }
+    });
+
     it('should escape a backslash before a pipe, not just the pipe', () => {
       // Without escaping the backslash the row gains an unescaped delimiter
       const result = moc.table([[[String.raw`a\|b`]], [['c']]]);
