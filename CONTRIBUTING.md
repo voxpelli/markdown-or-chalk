@@ -14,7 +14,7 @@ npm install
 * `npm run check` — checks only, no tests. Runs `clean` first (which deletes the generated `.d.ts` / `.d.cts` declarations), then lint + type-check + type-coverage + knip + ast-grep + markdown lint + installed-check in parallel
 * `npm run test:node` — tests only (`node --test` with c8 coverage)
 * `npm run build` — generate declaration files
-* `npm run smoke:pack` — build and pack the library, then install the tarball in a temporary consumer to check runtime imports, declarations, and optional peers. Run it on Node 22.19.0 and 24.5.0 before releasing.
+* `npm run smoke:pack` — build and pack the library, then install the tarball in a temporary consumer to check runtime imports, declarations, and optional peers. Run it on Node 24.15.0 and 26.0.0 before releasing.
 
 ## Before releasing
 

@@ -131,8 +131,8 @@ console.log(fromMdast(list));
 
 * Pass an explicit style to `getOutputStyler()` or `getMdastOutputter()`. Replace `true` with `'markdown'` and replace `false` or `'chalk'` with `'ansi'`. Removed selectors throw a `TypeError`.
 * Import Chalk separately if you used the `.chalk` getter. Update any mode checks that expect `.type === 'chalk'`.
-* For boxed, syntax-highlighted code blocks, install `boxen@^8.0.1` and `emphasize@^7.0.0` and select `'ansi-rich'`. The other styles work without either peer.
-* Upgrade to Node.js `^22.19.0 || >=24.5.0`. These versions preserve outer terminal styles when formatting is nested.
+* For boxed, syntax-highlighted code blocks, install `boxen@^9.0.0` and `emphasize@^7.0.0` and select `'ansi-rich'`. The other styles work without either peer.
+* Upgrade to Node.js `^24.15.0 || >=26.0.0`.
 * Recheck snapshots for links, lists, tables, and code blocks if your application depends on exact output.
 
 On 0.2.x, replace `new MarkdownOrChalk(true)` with `getOutputStyler('markdown')` and `new MarkdownOrChalk(false)` with `getOutputStyler('ansi')`.
