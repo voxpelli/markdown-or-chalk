@@ -6,7 +6,7 @@ import {
 import { getMdastOutputter, getOutputStyler } from '../index.js';
 import { forceColor } from './force-color.js';
 
-/** @import { Heading, Nodes } from 'mdast' */
+/** @import { Heading, Image, Link, Nodes } from 'mdast' */
 
 /** @type {Heading} */
 const HEADING = {
@@ -127,6 +127,37 @@ describe('style contract', () => {
         assert.doesNotMatch(render(SHARED_CONSTRUCTS.linkReference), /\[L\]\[d\]/);
         assert.doesNotMatch(render(SHARED_CONSTRUCTS.imageReference), /!\[A\]/);
         assert.doesNotMatch(render(SHARED_CONSTRUCTS.definition), /\[d\]:/);
+      });
+    }
+
+    for (const style of /** @type {const} */ (['ansi', 'ansi-rich', 'html', 'text'])) {
+      it(`should render reference destinations through the direct handlers in ${style}`, () => {
+        const render = getMdastOutputter(style);
+        /** @type {Link} */
+        const link = { type: 'link', url: 'https://example.com/link', children: [{ type: 'text', value: 'L' }] };
+        /** @type {Image} */
+        const image = { type: 'image', url: 'https://example.com/image.png', alt: 'A', title: 'Image title' };
+
+        const result = render({
+          type: 'root',
+          children: [
+            SHARED_CONSTRUCTS.linkReference,
+            { type: 'definition', identifier: 'D', url: link.url },
+            { type: 'definition', identifier: 'd', url: 'https://example.com/duplicate' },
+            {
+              type: 'paragraph',
+              children: [{ type: 'imageReference', referenceType: 'full', identifier: 'image', alt: 'A' }],
+            },
+            { type: 'definition', identifier: 'image', url: image.url, title: image.title },
+          ],
+        });
+
+        const expected = [
+          render({ type: 'paragraph', children: [link] }).trim(),
+          render({ type: 'paragraph', children: [image] }).trim(),
+        ];
+
+        assert.deepEqual(result.trim().split(/\n+/), expected);
       });
     }
 

@@ -5,10 +5,20 @@ import {
 
 import stripAnsi from 'strip-ansi';
 
-import { getMdastOutputter } from '../index.js';
+import { getMdastOutputter, getOutputStyler } from '../index.js';
 import { forceColor } from './force-color.js';
 
 /** @import { FromMdast } from '../index.js' */
+
+it('should display an image URL once when alt text is empty in terminal output', () => {
+  const url = 'https://example.com/image.png';
+
+  for (const style of /** @type {const} */ (['ansi', 'ansi-rich'])) {
+    const styler = getOutputStyler(style);
+
+    assert.equal(stripAnsi(styler.fromMdast({ type: 'image', url, alt: '' })).trim(), url);
+  }
+});
 
 describe('fromMdast', () => {
   describe('markdown mode', () => {

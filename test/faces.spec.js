@@ -240,6 +240,29 @@ describe('html style', () => {
     assert.match(result, /&quot;/);
   });
 
+  it('should link repeated footnote references to a single definition without duplicate IDs', () => {
+    const result = getMdastOutputter('html')({
+      type: 'root',
+      children: [
+        {
+          type: 'paragraph',
+          children: [
+            { type: 'footnoteReference', identifier: 'note' },
+            { type: 'footnoteReference', identifier: 'note' },
+          ],
+        },
+        {
+          type: 'footnoteDefinition',
+          identifier: 'note',
+          children: [{ type: 'paragraph', children: [{ type: 'text', value: 'Footnote' }] }],
+        },
+      ],
+    });
+
+    assert.equal(result.match(/href="#fn-note"/g)?.length, 2);
+    assert.deepEqual([...result.matchAll(/ id="([^"]+)"/g)].map(match => match[1]), ['fn-note']);
+  });
+
   it('should render tight list items unwrapped and task items with a checkbox', () => {
     const result = getMdastOutputter('html')({
       type: 'list',
