@@ -1,6 +1,6 @@
 # Markdown or Chalk
 
-Print through a single interface as Markdown or terminal output (`ansi` / `chalk`).
+Print through a single interface as Markdown, terminal, HTML or plain text output.
 
 [![npm version](https://img.shields.io/npm/v/markdown-or-chalk.svg?style=flat)](https://www.npmjs.com/package/markdown-or-chalk)
 [![npm downloads](https://img.shields.io/npm/dm/markdown-or-chalk.svg?style=flat)](https://www.npmjs.com/package/markdown-or-chalk)
@@ -18,7 +18,7 @@ import { getOutputStyler } from 'markdown-or-chalk';
 
 const printAsMarkdown = true;
 
-const format = getOutputStyler(printAsMarkdown);
+const format = getOutputStyler(printAsMarkdown ? 'markdown' : 'ansi');
 
 format.header('Wow');
 ```
@@ -33,7 +33,40 @@ Returns a formatter for one of these styles:
 
 * `'markdown'` – Markdown output
 * `'ansi'` – ANSI terminal output
-* `'chalk'` – Chalk-flavored terminal output (legacy compatibility; prefer `'ansi'`)
+* `'html'` – Semantic HTML, with no inline styles and no classes except the conventional `language-*` on code blocks
+* `'text'` – Plain text, with no ANSI and no markup — for pipes, log files and `NO_COLOR`
+* `'ansi-rich'` – `'ansi'` plus boxed, syntax-highlighted code blocks
+
+Unknown styles throw a `TypeError`.
+
+Only `'ansi-rich'` loads `boxen` and `emphasize`, and both are **optional peer
+dependencies** — install them yourself if you select that style. Plain `'ansi'`
+renders code blocks with a dim rule instead. Run `npm run bench` for the numbers.
+
+### Customizing a style
+
+Every style is a plain frozen object, so a copy with overrides works — including
+inside `fromMdast()`:
+
+```javascript
+import { getOutputStyler } from 'markdown-or-chalk';
+
+const format = {
+  ...getOutputStyler('ansi'),
+  header: text => `=== ${text} ===`,
+};
+
+format.fromMdast({ type: 'heading', depth: 1, children: [{ type: 'text', value: 'Wow' }] });
+// '=== Wow ===\n'
+```
+
+`fromMdast()` honours overrides in `'ansi'`, `'ansi-rich'`, `'html'` and
+`'text'`. `'markdown'` is the exception: it serializes stock, so that its output
+stays valid markdown rather than whatever a caller substituted. Overrides still
+apply when you call its string methods directly.
+
+An override is read off `this`, so it has to stay attached to the styler —
+`const { fromMdast } = format` renders with the base style, not with yours.
 
 ### `getMdastOutputter(style)`
 
@@ -53,25 +86,25 @@ Returns only the `fromMdast` renderer function for the selected style.
 | `list(items)`                    | Bullet list. Markdown: `* item`. Terminal: `- item`                                                                                  |
 | `indent(text, level?)`           | Indent by level × 2 spaces (default level is 1)                                                                                      |
 | `json(value)`                    | JSON output. Markdown: fenced code block. Terminal: plain JSON                                                                       |
-| `table(rows, align?, options?)`  | Table. Markdown: GFM table (supports `{ tablePipeAlign?: boolean }`). Terminal: aligned columns                                      |
+| `table(rows, align?, options?)`  | Table. Markdown: GFM table (supports `{ tablePipeAlign?: boolean }`). Terminal: aligned columns (`align` is markdown-only)           |
 | `fromMdast(node, options?)`      | Render any mdast node to string                                                                                                      |
 
 ### Getters
 
-| Getter            | Returns                                                       |
-| ----------------- | ------------------------------------------------------------- |
-| `type`            | `'markdown'`, `'ansi'`, or `'chalk'`                          |
-| `logSymbols`      | `{info, success, warning, error}` — emoji or styled symbols   |
-| `logSymbolsMdast` | `{info, success, warning, error}` — mdast-compatible symbols  |
-| `chalk`           | `ChalkInstance` in chalk mode (`deprecated`, prefer `'ansi'`) |
+| Getter            | Returns                                                      |
+| ----------------- | ------------------------------------------------------------ |
+| `type`            | the selected style string                                    |
+| `logSymbols`      | `{info, success, warning, error}` — emoji or styled symbols  |
+| `logSymbolsMdast` | `{info, success, warning, error}` — mdast-compatible symbols |
 
 ### Exported Helpers
 
-| Helper                                 | Description                      |
-| -------------------------------------- | -------------------------------- |
-| `mdastTableHelper(rows, align?)`       | Build an mdast Table node        |
-| `mdastListHelper(items)`               | Build an mdast List node         |
-| `mdastLinkify(value, url, skipLinks?)` | Build an mdast Link or Text node |
+| Helper                                 | Description                                   |
+| -------------------------------------- | --------------------------------------------- |
+| `mdastTableHelper(rows, align?)`       | Build an mdast Table node                     |
+| `mdastListHelper(items)`               | Build an mdast List node                      |
+| `mdastLinkify(value, url, skipLinks?)` | Build an mdast Link or Text node              |
+| `ensurePhrasingContentList(list)`      | Turn strings into mdast Text nodes for a tree |
 
 ### Advanced: mdast helpers
 
@@ -94,54 +127,21 @@ console.log(fromMdast(list));
 // * plain text item
 ```
 
-## Migration: 0.2.x → 0.3.x
+## Migrating from 0.3.2 to 0.4.0
 
-### What changed
+* Pass an explicit style to `getOutputStyler()` or `getMdastOutputter()`. Replace `true` with `'markdown'` and replace `false` or `'chalk'` with `'ansi'`. Removed selectors throw a `TypeError`.
+* Import Chalk separately if you used the `.chalk` getter. Update any mode checks that expect `.type === 'chalk'`.
+* For boxed, syntax-highlighted code blocks, install `boxen@^9.0.0` and `emphasize@^7.0.0` and select `'ansi-rich'`. The other styles work without either peer.
+* Upgrade to Node.js `^24.15.0 || >=26.0.0`.
+* Recheck snapshots for links, lists, tables, and code blocks if your application depends on exact output.
 
-* Constructor-based usage was replaced with a selector function:
-  * `getOutputStyler('markdown' | 'ansi' | 'chalk')`
-* `getMdastOutputter('markdown' | 'ansi' | 'chalk')` was added as a convenience for mdast-only flows.
-  * Existing `getOutputStyler(style).fromMdast(node)` usage still works.
-* Style is now selected using explicit string modes (`'markdown'`, `'ansi'`, `'chalk'`).
-* `type` is the mode discriminator.
-* `chalk` getter is legacy (`deprecated`) and only relevant in `'chalk'` mode (prefer `'ansi'`).
+On 0.2.x, replace `new MarkdownOrChalk(true)` with `getOutputStyler('markdown')` and `new MarkdownOrChalk(false)` with `getOutputStyler('ansi')`.
 
-### Before / after
+## Rendering content you receive
 
-```javascript
-// Before (0.2.x)
-import MarkdownOrChalk from 'markdown-or-chalk';
-
-const formatMd = new MarkdownOrChalk(true);
-const formatCli = new MarkdownOrChalk(false);
-```
-
-```javascript
-// After (0.3.x)
-import { getOutputStyler } from 'markdown-or-chalk';
-
-const formatMd = getOutputStyler('markdown');
-const formatCli = getOutputStyler('ansi');
-```
-
-```javascript
-// After (0.3.x), mdast-only outputter
-import { getMdastOutputter } from 'markdown-or-chalk';
-
-const fromMdast = getMdastOutputter('markdown');
-const output = fromMdast(node);
-```
-
-### Migration checklist
-
-* Replace constructor usage with `getOutputStyler()` / `getMdastOutputter()`.
-* Replace boolean mode selection with explicit style strings.
-* If branching by mode, check `.type`.
-* Keep `.chalk` usage only for legacy paths.
-* Re-check output-sensitive behavior:
-  * `hyperlink()` in markdown mode
-  * `list()` formatting
-  * `table()` formatting
+* `html` escapes mdast text and generated attributes and filters link and image URLs. Raw mdast `html` nodes pass through unchanged. Sanitize untrusted trees before rendering, and pass trusted or escaped fragments to string methods such as `bold()` and `header()`.
+* `markdown` serializes mdast as Markdown, including raw HTML. Apply your Markdown viewer’s safety policy before displaying it. The standalone `hyperlink()` helper filters URLs.
+* `ansi`, `ansi-rich`, and `text` strip recognized ANSI escapes from mdast text and filter link URLs. ANSI renderers can emit styling and honor intentionally preformatted `ansiTextElement` nodes. Use `text` for logs and pipes when you want plain output.
 
 ## Used by
 
