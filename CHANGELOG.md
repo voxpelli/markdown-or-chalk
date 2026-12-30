@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/voxpelli/markdown-or-chalk/compare/v0.4.0...v0.4.1) (2026-12-30)
+
+
+### 🧹 Chores
+
+* **deps:** lock file maintenance ([#54](https://github.com/voxpelli/markdown-or-chalk/issues/54)) ([56a3152](https://github.com/voxpelli/markdown-or-chalk/commit/56a3152b25aa6a4ac107190dcdab765b27fda9f7))
+
 ## [0.4.0](https://github.com/voxpelli/markdown-or-chalk/compare/v0.3.2...v0.4.0) (2026-12-30)
 
 
