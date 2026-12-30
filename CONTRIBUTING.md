@@ -14,6 +14,13 @@ npm install
 * `npm run check` — checks only, no tests. Runs `clean` first (which deletes the generated `.d.ts` / `.d.cts` declarations), then lint + type-check + type-coverage + knip + ast-grep + markdown lint + installed-check in parallel
 * `npm run test:node` — tests only (`node --test` with c8 coverage)
 * `npm run build` — generate declaration files
+* `npm run smoke:pack` — build and pack the library, then install the tarball in a temporary consumer to check runtime imports, declarations, and optional peers. Run it on Node 22.19.0 and 24.5.0 before releasing.
+
+## Before releasing
+
+1. Compare `npm outdated --depth=0` with open dependency PRs while checked out on the release branch. Review runtime and peer changes against the supported Node versions and rendering tests. Review lockfile maintenance and run `npm audit` for transitive advisories.
+2. Run `npm test` after the selected updates.
+3. Run `npm run smoke:pack` on both minimum Node versions using the final release contents.
 
 ## Project Structure
 
@@ -21,7 +28,7 @@ npm install
 * **`lib/styles/markdown.js`** — the `'markdown'` style object, serializing via `mdast-util-to-markdown` with the GFM table + strikethrough extensions.
 * **`lib/styles/ansi.js`** — the `'ansi'` style object, producing styled terminal output via `node:util` `styleText`.
 * **`lib/styles/ansi-rich.js`** — `'ansi-rich'`: ansi plus boxed, syntax-highlighted code blocks. The only style loading the optional peers.
-* **`lib/styles/html.js`** — the `'html'` style: semantic HTML, no classes or inline styles.
+* **`lib/styles/html.js`** — the `'html'` style: semantic HTML with conventional language classes on code blocks.
 * **`lib/styles/text.js`** — the `'text'` style: no ANSI and no markup.
 * **`lib/style-interface-types.d.ts`** — the shared interface every style object implements.
 * **`lib/mdast-handlers.js`** — the mdast handlers shared by the ansi and text styles, plus the table-cell escaping every cell-reachable handler must use.
