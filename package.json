@@ -95,7 +95,7 @@
     "remark-cli": "^12.0.1",
     "strip-ansi": "^8.0.0",
     "type-coverage": "^2.32.0",
-    "typescript": "~6.0.3",
+    "typescript": "~7.1.2",
     "validate-conventional-commit": "^2.0.0"
   },
   "remarkConfig": {
